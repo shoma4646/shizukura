@@ -2,6 +2,8 @@ import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flutter/material.dart';
 import '../config/game_config.dart';
+import '../utils/pixel_art.dart';
+import '../sprites/room_sprites.dart';
 
 /// 個別の部屋を表現するコンポーネント
 class Room extends PositionComponent with TapCallbacks {
@@ -21,18 +23,33 @@ class Room extends PositionComponent with TapCallbacks {
   void render(Canvas canvas) {
     super.render(canvas);
 
-    final paint = Paint()
-      ..color = isExist ? GameConfig.roomExistColor : GameConfig.roomBuriedColor
-      ..style = PaintingStyle.fill;
+    final pixelSize = size.x / 16;  // 16x16タイル
 
+    if (isExist) {
+      // 床を描画
+      PixelArt.draw(
+        canvas: canvas,
+        data: RoomSprites.floorTile,
+        palette: RoomSprites.floorPalette(GameConfig.roomExistColor),
+        pixelSize: pixelSize,
+      );
+    } else {
+      // 壁（埋まっている）を描画
+      PixelArt.draw(
+        canvas: canvas,
+        data: RoomSprites.wallTile,
+        palette: RoomSprites.wallPalette(GameConfig.roomBuriedColor),
+        pixelSize: pixelSize,
+      );
+    }
+
+    // 枠線
     final borderPaint = Paint()
       ..color = GameConfig.roomBorderColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = GameConfig.roomBorderWidth;
 
     final rect = Rect.fromLTWH(0, 0, size.x, size.y);
-
-    canvas.drawRect(rect, paint);
     canvas.drawRect(rect, borderPaint);
   }
 

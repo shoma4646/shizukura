@@ -2,6 +2,8 @@ import 'dart:math';
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 import '../config/game_config.dart';
+import '../utils/pixel_art.dart';
+import '../sprites/intruder_sprites.dart';
 import 'ghost.dart';
 
 /// 侵入者を表現するコンポーネント
@@ -31,7 +33,8 @@ class Intruder extends PositionComponent {
   void Function()? onRetreat;
 
   /// 侵入者のサイズ
-  static const double intruderSize = 16.0;
+  static const double intruderSize = 24.0;
+  static const double pixelSize = 3.0;
 
   Intruder({
     required Vector2 startPosition,
@@ -47,34 +50,44 @@ class Intruder extends PositionComponent {
   void render(Canvas canvas) {
     super.render(canvas);
 
-    final center = size / 2;
     final fearRatio = (fearGauge / fearMax).clamp(0.0, 1.0);
-    final intruderColor = Color.lerp(
+    
+    // 恐怖度に応じてスプライトを切り替え
+    final spriteData = fearRatio > 0.7 
+      ? IntruderSprites.studentScared 
+      : IntruderSprites.student;
+    
+    final palette = IntruderSprites.studentPalette(
       GameConfig.intruderNormalColor,
-      GameConfig.intruderScaredColor,
       fearRatio,
-    )!;
+    );
 
-    final bodyPaint = Paint()
-      ..color = intruderColor
-      ..style = PaintingStyle.fill;
+    final spriteWidth = spriteData[0].length * pixelSize;
+    final spriteHeight = spriteData.length * pixelSize;
+    final offsetX = (size.x - spriteWidth) / 2;
+    final offsetY = (size.y - spriteHeight) / 2;
 
-    canvas.drawCircle(center.toOffset(), intruderSize / 2, bodyPaint);
+    PixelArt.draw(
+      canvas: canvas,
+      data: spriteData,
+      palette: palette,
+      pixelSize: pixelSize,
+      offsetX: offsetX,
+      offsetY: offsetY,
+    );
 
-    final borderPaint = Paint()
-      ..color = intruderColor.withValues(alpha: 0.8)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0;
-
-    canvas.drawCircle(center.toOffset(), intruderSize / 2, borderPaint);
-
+    // 恐怖時のエフェクト
     if (fearRatio > 0.7) {
       final panicPaint = Paint()
-        ..color = Colors.yellow.withValues(alpha: 0.3)
+        ..color = Colors.yellow.withValues(alpha: 0.2)
         ..style = PaintingStyle.fill
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
-
-      canvas.drawCircle(center.toOffset(), intruderSize / 2 + 4, panicPaint);
+      
+      canvas.drawCircle(
+        Offset(size.x / 2, size.y / 2),
+        size.x / 2 + 2,
+        panicPaint,
+      );
     }
 
     _renderFearGauge(canvas);
@@ -83,11 +96,11 @@ class Intruder extends PositionComponent {
   /// 恐怖ゲージを描画
   void _renderFearGauge(Canvas canvas) {
     const barWidth = 32.0;
-    const barHeight = 5.0;
-    const barOffsetY = -16.0;
+    const barHeight = 4.0;
+    const barOffsetY = -8.0;
 
     final bgPaint = Paint()
-      ..color = Colors.black.withValues(alpha: 0.6)
+      ..color = Colors.black.withValues(alpha: 0.7)
       ..style = PaintingStyle.fill;
 
     final barBgRect = Rect.fromLTWH(
@@ -96,11 +109,7 @@ class Intruder extends PositionComponent {
       barWidth,
       barHeight,
     );
-    final bgRRect = RRect.fromRectAndRadius(
-      barBgRect,
-      const Radius.circular(2),
-    );
-    canvas.drawRRect(bgRRect, bgPaint);
+    canvas.drawRect(barBgRect, bgPaint);
 
     if (fearGauge > 0) {
       final fearRatio = (fearGauge / fearMax).clamp(0.0, 1.0);
@@ -120,19 +129,15 @@ class Intruder extends PositionComponent {
         barWidth * fearRatio,
         barHeight,
       );
-      final fearRRect = RRect.fromRectAndRadius(
-        fearBarRect,
-        const Radius.circular(2),
-      );
-      canvas.drawRRect(fearRRect, fearPaint);
-
-      final borderPaint = Paint()
-        ..color = Colors.white.withValues(alpha: 0.4)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.0;
-
-      canvas.drawRRect(bgRRect, borderPaint);
+      canvas.drawRect(fearBarRect, fearPaint);
     }
+
+    // ピクセルっぽい枠
+    final borderPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.5)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+    canvas.drawRect(barBgRect, borderPaint);
   }
 
   @override
