@@ -15,7 +15,7 @@ class VengefulGhost extends Ghost {
   }
 
   @override
-  Color get color => const Color(0xFFFF5555);
+  Color get color => GameConfig.vengefulGhostColor;
 
   @override
   double get opacity => 0.85;

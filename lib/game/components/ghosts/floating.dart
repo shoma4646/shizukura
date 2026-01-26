@@ -17,7 +17,7 @@ class FloatingGhost extends Ghost {
   }
 
   @override
-  Color get color => const Color(0xFFBBAAFF);
+  Color get color => GameConfig.floatingGhostColor;
 
   @override
   double get opacity => 0.75;

@@ -14,7 +14,7 @@ class ShizukuraGame extends FlameGame {
   late IntruderManager _intruderManager;
 
   @override
-  Color backgroundColor() => const Color(0xFF1A1A1A);
+  Color backgroundColor() => GameConfig.backgroundColor;
 
   @override
   Future<void> onLoad() async {

@@ -11,7 +11,7 @@ class ColdSpot extends Ghost {
   }
 
   @override
-  Color get color => const Color(0xFFAADDFF);
+  Color get color => GameConfig.coldSpotColor;
 
   @override
   double get opacity => 0.6;

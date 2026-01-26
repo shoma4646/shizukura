@@ -50,8 +50,8 @@ class Intruder extends PositionComponent {
     final center = size / 2;
     final fearRatio = (fearGauge / fearMax).clamp(0.0, 1.0);
     final intruderColor = Color.lerp(
-      const Color(0xFFFFBB66),
-      const Color(0xFFFF6666),
+      GameConfig.intruderNormalColor,
+      GameConfig.intruderScaredColor,
       fearRatio,
     )!;
 
