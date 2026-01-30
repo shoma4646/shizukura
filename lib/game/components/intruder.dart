@@ -24,14 +24,18 @@ class Intruder extends PositionComponent {
   /// 撤退中かどうか
   bool _isRetreating = false;
 
-  /// ゴールに到達した時のコールバック
-  void Function()? onReachGoal;
+  /// 撤退完了したかどうか
+  bool _hasRetreated = false;
 
-  /// 撤退した時のコールバック
-  void Function()? onRetreat;
+  /// ゴール到達完了したかどうか
+  bool _hasReachedGoal = false;
 
   /// 侵入者のサイズ
   static const double intruderSize = 16.0;
+
+  /// 撤退アニメーション用
+  double _retreatTimer = 0;
+  static const double retreatDuration = 0.5;
 
   Intruder({
     required Vector2 startPosition,
@@ -47,13 +51,18 @@ class Intruder extends PositionComponent {
   void render(Canvas canvas) {
     super.render(canvas);
 
+    // 撤退中は透明度を変える
+    final retreatAlpha = _isRetreating 
+        ? (1.0 - (_retreatTimer / retreatDuration)).clamp(0.0, 1.0)
+        : 1.0;
+
     final center = size / 2;
     final fearRatio = (fearGauge / fearMax).clamp(0.0, 1.0);
     final intruderColor = Color.lerp(
-      const Color(0xFFFFBB66),
-      const Color(0xFFFF6666),
+      GameConfig.intruderNormalColor,
+      GameConfig.intruderScaredColor,
       fearRatio,
-    )!;
+    )!.withValues(alpha: retreatAlpha);
 
     final bodyPaint = Paint()
       ..color = intruderColor
@@ -62,13 +71,14 @@ class Intruder extends PositionComponent {
     canvas.drawCircle(center.toOffset(), intruderSize / 2, bodyPaint);
 
     final borderPaint = Paint()
-      ..color = intruderColor.withValues(alpha: 0.8)
+      ..color = intruderColor.withValues(alpha: 0.8 * retreatAlpha)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
 
     canvas.drawCircle(center.toOffset(), intruderSize / 2, borderPaint);
 
-    if (fearRatio > 0.7) {
+    // パニック時のエフェクト
+    if (fearRatio > 0.7 && !_isRetreating) {
       final panicPaint = Paint()
         ..color = Colors.yellow.withValues(alpha: 0.3)
         ..style = PaintingStyle.fill
@@ -77,7 +87,19 @@ class Intruder extends PositionComponent {
       canvas.drawCircle(center.toOffset(), intruderSize / 2 + 4, panicPaint);
     }
 
-    _renderFearGauge(canvas);
+    // 撤退中のエフェクト
+    if (_isRetreating) {
+      final escapePaint = Paint()
+        ..color = Colors.white.withValues(alpha: 0.5 * retreatAlpha)
+        ..style = PaintingStyle.fill
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+
+      canvas.drawCircle(center.toOffset(), intruderSize / 2 + 8, escapePaint);
+    }
+
+    if (!_isRetreating) {
+      _renderFearGauge(canvas);
+    }
   }
 
   /// 恐怖ゲージを描画
@@ -140,6 +162,10 @@ class Intruder extends PositionComponent {
     super.update(dt);
 
     if (_isRetreating) {
+      _retreatTimer += dt;
+      if (_retreatTimer >= retreatDuration) {
+        _hasRetreated = true;
+      }
       return;
     }
 
@@ -163,7 +189,7 @@ class Intruder extends PositionComponent {
     if (distance < 5) {
       _currentPathIndex++;
       if (_currentPathIndex >= _path.length) {
-        onReachGoal?.call();
+        _hasReachedGoal = true;
       }
     } else {
       final velocity = direction.normalized() * speed * 20;
@@ -173,6 +199,8 @@ class Intruder extends PositionComponent {
 
   /// 恐怖値を追加
   void addFear(double value) {
+    if (_isRetreating || _hasReachedGoal) return;
+    
     fearGauge = (fearGauge + value).clamp(0, fearMax.toDouble());
 
     if (fearGauge >= fearMax) {
@@ -182,6 +210,8 @@ class Intruder extends PositionComponent {
 
   /// 幽霊からの恐怖を計算して追加
   void updateFearFromGhosts(List<Ghost> ghosts, double dt) {
+    if (_isRetreating || _hasReachedGoal) return;
+
     double fearIncrease = 0;
 
     for (var ghost in ghosts) {
@@ -198,10 +228,12 @@ class Intruder extends PositionComponent {
 
   /// 撤退処理
   void retreat() {
+    if (_isRetreating) return;
     _isRetreating = true;
-    onRetreat?.call();
+    _retreatTimer = 0;
   }
 
   bool get isRetreating => _isRetreating;
-  bool get hasReachedGoal => _currentPathIndex >= _path.length;
+  bool get hasRetreated => _hasRetreated;
+  bool get hasReachedGoal => _hasReachedGoal;
 }
