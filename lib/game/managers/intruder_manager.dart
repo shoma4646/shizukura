@@ -13,10 +13,16 @@ class IntruderManager extends Component {
   final GhostManager ghostManager;
 
   final List<Intruder> _intruders = [];
+  final Random _random = Random();
 
   double _spawnTimer = 0;
-  static const double spawnInterval = 10.0;
-  static const int maxIntruders = 3;
+  double _spawnInterval = 8.0;
+  int _maxIntruders = 3;
+  bool _isActive = false;
+
+  // コールバック
+  void Function()? onIntruderRetreated;
+  void Function()? onIntruderReachedGoal;
 
   IntruderManager({
     required this.gridManager,
@@ -24,26 +30,48 @@ class IntruderManager extends Component {
     required this.ghostManager,
   });
 
+  /// アクティブ状態を設定
+  void setActive(bool active) {
+    _isActive = active;
+    if (!active) {
+      _spawnTimer = 0;
+    }
+  }
+
+  /// 難易度を設定（ウェーブに応じて）
+  void setDifficulty(int wave) {
+    _spawnInterval = max(3.0, 8.0 - wave * 0.5);
+    _maxIntruders = min(6, 3 + wave);
+  }
+
   @override
   void update(double dt) {
     super.update(dt);
 
+    if (!_isActive) return;
+
     _spawnTimer += dt;
-    if (_spawnTimer >= spawnInterval) {
+    if (_spawnTimer >= _spawnInterval) {
       _spawnTimer = 0;
       spawnIntruder();
     }
 
     _updateIntruders(dt);
-    _removeFinishedIntruders();
+    _checkIntruderStatus();
   }
 
   /// 侵入者を生成
   void spawnIntruder() {
-    if (_intruders.length >= maxIntruders) return;
+    if (_intruders.length >= _maxIntruders) return;
 
-    final startPoint = Point<int>(0, 1);
-    final goalPoint = Point<int>(GameConfig.gridCols - 1, 0);
+    // ランダムな開始位置と目標位置
+    final startCol = 0;
+    final startRow = _random.nextInt(GameConfig.gridRows);
+    final goalCol = GameConfig.gridCols - 1;
+    final goalRow = _random.nextInt(GameConfig.gridRows);
+
+    final startPoint = Point<int>(startCol, startRow);
+    final goalPoint = Point<int>(goalCol, goalRow);
 
     final path = pathFinder.findPath(startPoint, goalPoint);
     if (path == null) return;
@@ -57,14 +85,6 @@ class IntruderManager extends Component {
 
     final intruder = Intruder(startPosition: startPos);
     intruder.setPath(worldPath);
-
-    intruder.onReachGoal = () {
-      _onIntruderReachGoal(intruder);
-    };
-
-    intruder.onRetreat = () {
-      _onIntruderRetreat(intruder);
-    };
 
     _intruders.add(intruder);
     parent?.add(intruder);
@@ -94,25 +114,24 @@ class IntruderManager extends Component {
     }
   }
 
-  /// 終了した侵入者を削除
-  void _removeFinishedIntruders() {
-    _intruders.removeWhere((intruder) {
-      if (intruder.isRetreating || intruder.hasReachedGoal) {
-        intruder.removeFromParent();
-        return true;
+  /// 侵入者の状態をチェック
+  void _checkIntruderStatus() {
+    final toRemove = <Intruder>[];
+
+    for (final intruder in _intruders) {
+      if (intruder.hasRetreated) {
+        onIntruderRetreated?.call();
+        toRemove.add(intruder);
+      } else if (intruder.hasReachedGoal) {
+        onIntruderReachedGoal?.call();
+        toRemove.add(intruder);
       }
-      return false;
-    });
-  }
+    }
 
-  /// 侵入者がゴールに到達
-  void _onIntruderReachGoal(Intruder intruder) {
-    print('侵入者がゴールに到達しました！');
-  }
-
-  /// 侵入者が撤退
-  void _onIntruderRetreat(Intruder intruder) {
-    print('侵入者が撤退しました！');
+    for (final intruder in toRemove) {
+      intruder.removeFromParent();
+      _intruders.remove(intruder);
+    }
   }
 
   /// すべての侵入者を取得
@@ -124,5 +143,9 @@ class IntruderManager extends Component {
       intruder.removeFromParent();
     }
     _intruders.clear();
+    _spawnTimer = 0;
   }
+
+  /// 侵入者数を取得
+  int get intruderCount => _intruders.length;
 }
