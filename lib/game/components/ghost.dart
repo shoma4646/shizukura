@@ -1,6 +1,7 @@
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 import 'room.dart';
+import '../utils/pixel_art.dart';
 
 /// 幽霊の基底クラス
 abstract class Ghost extends PositionComponent {
@@ -16,50 +17,38 @@ abstract class Ghost extends PositionComponent {
   /// 幽霊の色
   Color get color;
 
-  /// 透明度（0.0〜1.0）
-  double get opacity => 0.7;
+  /// ドット絵データ
+  List<List<int>> get spriteData;
 
-  /// 幽霊のサイズ
-  double get ghostSize {
-    switch (level) {
-      case 1:
-        return 18.0;
-      case 2:
-        return 24.0;
-      default:
-        return 20.0;
-    }
-  }
+  /// パレット
+  List<Color> get palette;
+
+  /// 1ピクセルのサイズ
+  double get pixelSize => level == 1 ? 2.5 : 2.0;
 
   Ghost({required this.fearValue, required this.level, this.currentRoom})
-    : super(size: Vector2.all(24.0), anchor: Anchor.center);
+    : super(size: Vector2.all(32.0), anchor: Anchor.center);
 
   @override
   void render(Canvas canvas) {
     super.render(canvas);
 
-    final center = size / 2;
-    final radius = ghostSize / 2;
+    final spriteWidth = spriteData[0].length * pixelSize;
+    final spriteHeight = spriteData.length * pixelSize;
+    final offsetX = (size.x - spriteWidth) / 2;
+    final offsetY = (size.y - spriteHeight) / 2;
 
-    final glowPaint = Paint()
-      ..color = color.withValues(alpha: opacity * 0.3)
-      ..style = PaintingStyle.fill
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
-
-    canvas.drawCircle(center.toOffset(), radius + 6, glowPaint);
-
-    final fillPaint = Paint()
-      ..color = color.withValues(alpha: opacity)
-      ..style = PaintingStyle.fill;
-
-    canvas.drawCircle(center.toOffset(), radius, fillPaint);
-
-    final borderPaint = Paint()
-      ..color = color.withValues(alpha: opacity * 0.9)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0;
-
-    canvas.drawCircle(center.toOffset(), radius, borderPaint);
+    // グロー効果付きで描画
+    PixelArt.drawWithGlow(
+      canvas: canvas,
+      data: spriteData,
+      palette: palette,
+      pixelSize: pixelSize,
+      glowColor: color,
+      glowRadius: level == 2 ? 6 : 4,
+      offsetX: offsetX,
+      offsetY: offsetY,
+    );
   }
 
   /// 部屋の中心位置を取得

@@ -3,6 +3,7 @@ import '../ghost.dart';
 import '../room.dart';
 import '../intruder.dart';
 import '../../config/game_config.dart';
+import '../../sprites/ghost_sprites.dart';
 
 /// 怨霊を表現する幽霊
 class VengefulGhost extends Ghost {
@@ -15,10 +16,13 @@ class VengefulGhost extends Ghost {
   }
 
   @override
-  Color get color => const Color(0xFFFF5555);
+  Color get color => GameConfig.vengefulGhostColor;
 
   @override
-  double get opacity => 0.85;
+  List<List<int>> get spriteData => GhostSprites.vengeful;
+
+  @override
+  List<Color> get palette => GhostSprites.vengefulPalette(color);
 
   @override
   void update(double dt) {

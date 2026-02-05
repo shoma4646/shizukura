@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../ghost.dart';
 import '../room.dart';
 import '../../config/game_config.dart';
+import '../../sprites/ghost_sprites.dart';
 
 /// 冷気を表現する幽霊
 class ColdSpot extends Ghost {
@@ -11,8 +12,11 @@ class ColdSpot extends Ghost {
   }
 
   @override
-  Color get color => const Color(0xFFAADDFF);
+  Color get color => GameConfig.coldSpotColor;
 
   @override
-  double get opacity => 0.6;
+  List<List<int>> get spriteData => GhostSprites.coldSpot;
+
+  @override
+  List<Color> get palette => GhostSprites.coldSpotPalette(color);
 }

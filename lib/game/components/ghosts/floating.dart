@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../ghost.dart';
 import '../room.dart';
 import '../../config/game_config.dart';
+import '../../sprites/ghost_sprites.dart';
 
 /// 浮遊霊を表現する幽霊
 class FloatingGhost extends Ghost {
@@ -17,10 +18,13 @@ class FloatingGhost extends Ghost {
   }
 
   @override
-  Color get color => const Color(0xFFBBAAFF);
+  Color get color => GameConfig.floatingGhostColor;
 
   @override
-  double get opacity => 0.75;
+  List<List<int>> get spriteData => GhostSprites.floating;
+
+  @override
+  List<Color> get palette => GhostSprites.floatingPalette(color);
 
   @override
   void update(double dt) {
