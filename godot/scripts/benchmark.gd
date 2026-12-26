@@ -5,20 +5,24 @@ const ROOM_PITCH := 5.6
 const WARMUP_SECONDS := 1.5
 const MEASURE_SECONDS := 5.0
 const GRID_PITCH_DEGREES := -62.0
+## これより長くかかったコマをカクつきと数える。60fpsの1コマの1.5倍。
+const HITCH_MS := 25.0
 
 const MAIN_SCENE := preload("res://scenes/main.tscn")
 const CLASSROOM_SCENE := preload("res://scenes/classroom.tscn")
 const GHOST_SCENE := preload("res://scenes/ghost.tscn")
 const STUDENT_SCENE := preload("res://scenes/student.tscn")
 
-## offは止める効果の名前。
+## 計測する条件。per_sideは1辺の部屋数、offは止める効果の名前、scaleは描く縦横の倍率。
 const CASES: Array[Dictionary] = [
-	{"label": "1部屋 すべてあり", "rooms": 1, "off": []},
-	{"label": "1部屋 ボケなし", "rooms": 1, "off": ["blur"]},
-	{"label": "16部屋 すべてあり", "rooms": 4, "off": []},
-	{"label": "16部屋 ボケなし", "rooms": 4, "off": ["blur"]},
-	{"label": "16部屋 影なし", "rooms": 4, "off": ["shadow"]},
-	{"label": "16部屋 全部なし", "rooms": 4, "off": ["blur", "shadow", "glow"]},
+	{"label": "1部屋 すべてあり", "per_side": 1, "off": []},
+	{"label": "1部屋 ボケなし", "per_side": 1, "off": ["blur"]},
+	{"label": "16部屋 すべてあり", "per_side": 4, "off": []},
+	{"label": "16部屋 ボケなし", "per_side": 4, "off": ["blur"]},
+	{"label": "16部屋 影なし", "per_side": 4, "off": ["shadow"]},
+	{"label": "16部屋 全部なし", "per_side": 4, "off": ["blur", "shadow", "glow"]},
+	{"label": "1部屋 負荷テスト（画素4倍）", "per_side": 1, "off": [], "scale": 2.0},
+	{"label": "16部屋 負荷テスト（画素4倍）", "per_side": 4, "off": [], "scale": 2.0},
 ]
 
 var _stage: Node3D
@@ -44,25 +48,24 @@ func _ready() -> void:
 
 func _measure() -> String:
 	var viewport := get_viewport().get_viewport_rid()
-	var frame_times := PackedFloat64Array()
+	var frames := 0
+	var hitches := 0
 	var gpu_total := 0.0
 	var started := Time.get_ticks_usec()
 	var previous := started
 	while previous - started < MEASURE_SECONDS * 1_000_000.0:
 		await get_tree().process_frame
 		var now := Time.get_ticks_usec()
-		frame_times.append((now - previous) / 1000.0)
+		frames += 1
+		if (now - previous) / 1000.0 > HITCH_MS:
+			hitches += 1
 		previous = now
 		gpu_total += RenderingServer.viewport_get_measured_render_time_gpu(viewport)
-	frame_times.sort()
-	var count := frame_times.size()
-	var fps := count / ((previous - started) / 1_000_000.0)
-	# 平均だけではカクつきが隠れるため、遅いほうから5%のコマも出す
-	var slow := frame_times[int(count * 0.95)]
-	var summary := "%.0f fps  遅いコマ %.1f ms" % [fps, slow]
+	var fps := frames / ((previous - started) / 1_000_000.0)
+	var summary := "%.0f fps  カクつき %.1f%%" % [fps, 100.0 * hitches / frames]
 	# GPU時間を返さない描画ドライバーでは0になり、速いと誤読されるため出さない
 	if gpu_total > 0.0:
-		summary += "  GPU %.1f ms" % (gpu_total / count)
+		summary += "  GPU %.1f ms" % (gpu_total / frames)
 	return summary
 
 
@@ -71,7 +74,7 @@ func _build_stage(case: Dictionary) -> void:
 		_stage.free()
 	_stage = MAIN_SCENE.instantiate()
 	add_child(_stage)
-	var per_side: int = case["rooms"]
+	var per_side: int = case["per_side"]
 	for x in per_side:
 		for z in per_side:
 			if x > 0 or z > 0:
@@ -79,6 +82,7 @@ func _build_stage(case: Dictionary) -> void:
 	if per_side > 1:
 		_frame_grid(per_side)
 	_disable_effects(case["off"])
+	get_viewport().scaling_3d_scale = case.get("scale", 1.0)
 
 
 func _add_room(offset: Vector3, haunted: bool) -> void:
