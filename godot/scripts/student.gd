@@ -12,10 +12,13 @@ const ROW_SIDE := 1
 const ROW_UP := 2
 const ROW_SCARED := 3
 
+## 懐中電灯の光源を体の前に出す距離（m）。体の内側に置くと自分の影で光が消える。
+const FLASHLIGHT_REACH := 0.35
+
 @export var walk_speed: float = 0.9
 @export var flee_speed: float = 2.6
 @export var scared_seconds: float = 1.1
-## 入口から始まる巡回路。逃げるときは同じ点を逆にたどる。
+## 入口から始まる巡回路。逃げるときは寄り道を省いて逆にたどる。
 @export var route: PackedVector3Array
 
 var state: State = State.WALK
@@ -41,12 +44,16 @@ func _process(delta: float) -> void:
 		State.SCARED:
 			_scared_left -= delta
 			if _scared_left <= 0.0:
-				state = State.FLEE
-				_target_index = maxi(_target_index - 1, 0)
+				_start_fleeing()
 		State.FLEE:
 			_advance(flee_speed, delta)
 	_update_sprite()
 	_update_flashlight(delta)
+
+
+## 入口の位置。
+func entrance() -> Vector3:
+	return route[0]
 
 
 ## 入口に戻して巡回をやり直す。
@@ -80,7 +87,19 @@ func _advance(speed: float, delta: float) -> void:
 	elif _target_index == 0:
 		escaped.emit()
 	else:
-		_target_index -= 1
+		_target_index = maxi(_first_visit(target) - 1, 0)
+
+
+## 直前と次の巡回点のうち、入口に近いほうへ向かう。
+func _start_fleeing() -> void:
+	state = State.FLEE
+	var previous := route[posmod(_target_index - 1, route.size())]
+	_target_index = mini(_first_visit(previous), _first_visit(route[_target_index]))
+
+
+## 同じ点を何度も通る巡回路で、逃げ道が遠回りにならないよう最初に通る番号を返す。
+func _first_visit(point: Vector3) -> int:
+	return route.find(point)
 
 
 func _update_sprite() -> void:
@@ -103,3 +122,8 @@ func _update_flashlight(delta: float) -> void:
 	var direction := (_facing + Vector3.DOWN * 0.42).normalized()
 	var goal := Basis.looking_at(direction)
 	_flashlight.basis = _flashlight.basis.slerp(goal, minf(delta * 7.0, 1.0)).orthonormalized()
+	var forward := -_flashlight.basis.z
+	forward.y = 0.0
+	_flashlight.position = (
+		forward.normalized() * FLASHLIGHT_REACH + Vector3.UP * _flashlight.position.y
+	)

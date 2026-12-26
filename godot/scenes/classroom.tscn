@@ -106,8 +106,11 @@ size = Vector3(0.2, 2.6, 5)
 [sub_resource type="BoxMesh" id="Box_0p05_0p8_5"]
 size = Vector3(0.05, 0.8, 5)
 
-[sub_resource type="BoxMesh" id="Box_0p09_0p06_5"]
-size = Vector3(0.09, 0.06, 5)
+[sub_resource type="BoxMesh" id="Box_0p09_0p06_2p24"]
+size = Vector3(0.09, 0.06, 2.24)
+
+[sub_resource type="BoxMesh" id="Box_0p09_0p06_1p44"]
+size = Vector3(0.09, 0.06, 1.44)
 
 [sub_resource type="BoxMesh" id="Box_0p2_1_5"]
 size = Vector3(0.2, 1, 5)
@@ -301,9 +304,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.48, 0.4, 0)
 mesh = SubResource("Box_0p05_0p8_5")
 material_override = SubResource("wainscot")
 
-[node name="RightRail" type="MeshInstance3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.46, 0.83, 0)
-mesh = SubResource("Box_0p09_0p06_5")
+[node name="RightRail1" type="MeshInstance3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.46, 0.83, -1.38)
+mesh = SubResource("Box_0p09_0p06_2p24")
+material_override = SubResource("desk_wood")
+
+[node name="RightRail2" type="MeshInstance3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.46, 0.83, 1.78)
+mesh = SubResource("Box_0p09_0p06_1p44")
 material_override = SubResource("desk_wood")
 
 [node name="LeftWallLower" type="MeshInstance3D" parent="Shell"]
@@ -348,7 +356,7 @@ material_override = SubResource("plaster")
 cast_shadow = 3
 
 [node name="FrontWall" type="MeshInstance3D" parent="Shell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 2.62)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 2.55)
 mesh = SubResource("Box_5p6_2p6_0p1")
 material_override = SubResource("plaster")
 cast_shadow = 3

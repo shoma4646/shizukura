@@ -48,6 +48,9 @@ func _on_student_escaped() -> void:
 	_student.visible = false
 	_student.set_process(false)
 	await get_tree().create_timer(RESPAWN_SECONDS).timeout
+	# 幽霊が入口にいる間に戻すと、入った直後に驚いて出ていくのを繰り返す
+	while _ghost.can_scare(_student.entrance()):
+		await get_tree().process_frame
 	_student.restart()
 	_student.visible = true
 	_student.set_process(true)
