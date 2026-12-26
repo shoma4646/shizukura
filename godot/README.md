@@ -6,6 +6,16 @@ HD-2D（3Dの背景にドット絵の質感を貼り、動くキャラだけ2D�
 
 Godot 4.7.2で`godot/project.godot`を開き、実行ボタン（F5）を押します。床をクリックすると幽霊が移動し、近づくと学生が逃げます。
 
+## 軽さの計測
+
+`scenes/benchmark.tscn`を実行すると、1部屋と16部屋をボケ・影・glowの有無を変えながら順に測り、約40秒で結果を一覧にします。16部屋は負荷を見るために並べただけで、ゲームの画面案ではありません。
+
+- 「遅いコマ」は、遅いほうから5%にあたる1コマの時間。60fpsを保つには16.7ms以下に収める
+- 画面の更新頻度より速くは表示されないため、fpsは60（端末により120）で頭打ちになる
+- 判断には実機の値を使う。Web書き出しは描画方式がCompatibilityになり、ボケが出ず軽さも変わるので代わりにならない
+
+iPhoneで測るときは、`project.godot`の`run/main_scene`を一時的に`res://scenes/benchmark.tscn`へ変え、iOS向けに書き出してXcodeから入れます。
+
 ## 絵の決まり
 
 - 素材の細かさは**1m=32px**に揃える。素材ごとに変えると、同じ世界の絵に見えなくなる
@@ -19,6 +29,7 @@ Godot 4.7.2で`godot/project.godot`を開き、実行ボタン（F5）を押し�
 | `scenes/main.tscn` | 全体。カメラ、月明かり、霧、ボケ |
 | `scenes/classroom.tscn` | 教室。`desk.tscn`と`chair.tscn`を並べる |
 | `scenes/student.tscn` / `ghost.tscn` | 学生と幽霊。灯りも持つ |
+| `scenes/benchmark.tscn` | 軽さの計測 |
 | `scripts/` | 動き、カメラの距離合わせ、タップ処理 |
 | `tools/` | 画像を生成するPythonスクリプト（Pillowが必要） |
 

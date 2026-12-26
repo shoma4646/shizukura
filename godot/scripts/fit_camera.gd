@@ -13,11 +13,12 @@ extends Camera3D
 
 
 func _ready() -> void:
-	get_viewport().size_changed.connect(_fit)
-	_fit()
+	get_viewport().size_changed.connect(fit)
+	fit()
 
 
-func _fit() -> void:
+## 今の画面に合わせて、カメラの位置とピントを決め直す。
+func fit() -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
 	keep_aspect = Camera3D.KEEP_HEIGHT
 	var slope_y := tan(deg_to_rad(fov) * 0.5) / (1.0 + margin)
