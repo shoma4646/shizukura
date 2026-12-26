@@ -84,6 +84,8 @@ func _build_stage(case: Dictionary) -> void:
 func _add_room(offset: Vector3, haunted: bool) -> void:
 	var room: Node3D = CLASSROOM_SCENE.instantiate()
 	room.position = offset
+	# 地面は1部屋目のものが全体を覆う。重ねると塗りの負荷が実際より増える
+	room.get_node("Shell/Yard").free()
 	_stage.add_child(room)
 	if haunted:
 		var ghost: Ghost = GHOST_SCENE.instantiate()
@@ -91,7 +93,8 @@ func _add_room(offset: Vector3, haunted: bool) -> void:
 		_stage.add_child(ghost)
 		return
 	var student: Student = STUDENT_SCENE.instantiate()
-	var route := student.route
+	# 配列は全インスタンスで共有されるため、複製しないとずれが積み重なる
+	var route := student.route.duplicate()
 	for index in route.size():
 		route[index] += offset
 	student.route = route
@@ -105,6 +108,11 @@ func _frame_grid(per_side: int) -> void:
 	camera.look_target = Vector3(span * 0.5, 0.5, span * 0.5)
 	camera.framed_bounds = camera.framed_bounds.expand(Vector3(span + 2.7, 0.0, span + 2.7))
 	camera.fit()
+	var yard: Node3D = _stage.get_node("Classroom/Shell/Yard")
+	yard.position += Vector3(span, 0.0, span) * 0.5
+	# 引いたカメラでも月明かりの影が消えない距離まで伸ばす
+	var moon: DirectionalLight3D = _stage.get_node("Moon")
+	moon.directional_shadow_max_distance = camera.position.distance_to(camera.look_target) + span
 
 
 func _disable_effects(names: Array) -> void:
