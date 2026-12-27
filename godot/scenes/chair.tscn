@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/desk_wood.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/metal.png" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="desk_wood"]
+albedo_texture = ExtResource("1")
+roughness = 0.97
+metallic_specular = 0.15
+texture_filter = 0
+uv1_triplanar = true
+uv1_triplanar_sharpness = 60.0
+uv1_scale = Vector3(1, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_texture = ExtResource("2")
+roughness = 0.97
+metallic_specular = 0.15
+texture_filter = 0
+uv1_triplanar = true
+uv1_triplanar_sharpness = 60.0
+uv1_scale = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="Box_0p42_0p04_0p4"]
+size = Vector3(0.42, 0.04, 0.4)
+
+[sub_resource type="BoxMesh" id="Box_0p42_0p2_0p03"]
+size = Vector3(0.42, 0.2, 0.03)
+
+[sub_resource type="BoxMesh" id="Box_0p035_0p42_0p035"]
+size = Vector3(0.035, 0.42, 0.035)
+
+[sub_resource type="BoxMesh" id="Box_0p035_0p8_0p035"]
+size = Vector3(0.035, 0.8, 0.035)
+
+[node name="Chair" type="Node3D"]
+
+[node name="Seat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+mesh = SubResource("Box_0p42_0p04_0p4")
+material_override = SubResource("desk_wood")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0.19)
+mesh = SubResource("Box_0p42_0p2_0p03")
+material_override = SubResource("desk_wood")
+
+[node name="Leg1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0.21, -0.17)
+mesh = SubResource("Box_0p035_0p42_0p035")
+material_override = SubResource("metal")
+
+[node name="Leg2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.21, -0.17)
+mesh = SubResource("Box_0p035_0p42_0p035")
+material_override = SubResource("metal")
+
+[node name="Leg3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0.4, 0.18)
+mesh = SubResource("Box_0p035_0p8_0p035")
+material_override = SubResource("metal")
+
+[node name="Leg4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.4, 0.18)
+mesh = SubResource("Box_0p035_0p8_0p035")
+material_override = SubResource("metal")
