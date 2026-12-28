@@ -1,0 +1,162 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/garden/garden.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/fit_camera.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/garden/garden_ground.gd" id="3"]
+[ext_resource type="Shader" path="res://shaders/garden_ground.gdshader" id="4"]
+[ext_resource type="Shader" path="res://shaders/garden_creature.gdshader" id="5"]
+[ext_resource type="Texture2D" path="res://assets/garden/ground.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/garden/ground_shape.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/garden/ground_glow.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/garden/cliff.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/garden/creatures.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/garden/creatures_normal.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/garden/creatures_glow.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/textures/soft_circle.png" id="13"]
+[ext_resource type="Shader" path="res://shaders/light_shaft.gdshader" id="14"]
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.016, 0.012, 0.035, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.52, 0.76, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+tonemap_exposure = 1.15
+glow_enabled = true
+glow_intensity = 0.8
+glow_bloom = 0.05
+glow_hdr_threshold = 0.9
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 1.12
+
+[sub_resource type="CameraAttributesPractical" id="camera_attributes"]
+dof_blur_far_enabled = true
+dof_blur_far_transition = 3.0
+dof_blur_near_enabled = true
+dof_blur_near_transition = 3.0
+dof_blur_amount = 0.08
+
+[sub_resource type="ShaderMaterial" id="ground"]
+shader = ExtResource("4")
+shader_parameter/ground_color = ExtResource("6")
+shader_parameter/ground_shape = ExtResource("7")
+shader_parameter/ground_glow = ExtResource("8")
+shader_parameter/cliff = ExtResource("9")
+
+[sub_resource type="ShaderMaterial" id="creature"]
+shader = ExtResource("5")
+shader_parameter/sheet = ExtResource("10")
+shader_parameter/sheet_normal = ExtResource("11")
+shader_parameter/sheet_glow = ExtResource("12")
+
+[sub_resource type="ShaderMaterial" id="shaft"]
+shader = ExtResource("14")
+
+[sub_resource type="QuadMesh" id="shaft_mesh"]
+material = SubResource("shaft")
+size = Vector2(4.6, 12)
+
+[sub_resource type="StandardMaterial3D" id="spore_flat"]
+shading_mode = 0
+albedo_color = Color(1, 1, 1, 0.8)
+transparency = 1
+blend_mode = 1
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+disable_receive_shadows = true
+
+[sub_resource type="QuadMesh" id="spore_mesh"]
+material = SubResource("spore_flat")
+size = Vector2(0.0417, 0.0417)
+
+[sub_resource type="Gradient" id="fade"]
+offsets = PackedFloat32Array(0, 0.25, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="fade_ramp"]
+gradient = SubResource("fade")
+
+[sub_resource type="ParticleProcessMaterial" id="spore_motion"]
+emission_shape = 3
+emission_box_extents = Vector3(8, 0.8, 10)
+gravity = Vector3(0, 0.02, 0)
+initial_velocity_min = 0.04
+initial_velocity_max = 0.18
+spread = 180.0
+scale_min = 1.0
+scale_max = 1.6
+color = Color(0.5, 1, 0.8, 1)
+color_ramp = SubResource("fade_ramp")
+
+[node name="Garden" type="Node3D"]
+script = ExtResource("1")
+creature_material = SubResource("creature")
+shadow_texture = ExtResource("13")
+ember_mesh = SubResource("spore_mesh")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.76604, 0.45452, -0.45452, 0, 0.70711, 0.70711, 0.64279, -0.54168, 0.54168, 0, 6, 0)
+light_color = Color(0.72, 0.72, 1, 1)
+light_energy = 0.7
+light_specular = 0.0
+shadow_enabled = true
+shadow_bias = 0.03
+directional_shadow_mode = 0
+directional_shadow_max_distance = 90.0
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.46947, 0.88295, 0, -0.88295, 0.46947, 0, 30, 16)
+attributes = SubResource("camera_attributes")
+current = true
+fov = 22.0
+script = ExtResource("2")
+framed_bounds = AABB(-7.75, 0, -9.7, 15.5, 0.6, 19.4)
+look_target = Vector3(0, 0.3, 0)
+margin = 0.0
+focus_depth = 6.6
+
+[node name="Ground" type="Node3D" parent="."]
+script = ExtResource("3")
+shape_texture = ExtResource("7")
+material = SubResource("ground")
+
+[node name="Creatures" type="Node3D" parent="."]
+
+[node name="Skylight" type="SpotLight3D" parent="."]
+transform = Transform3D(0.8192, 0.5265, -0.2275, 0, 0.3967, 0.918, 0.5736, -0.752, 0.3249, -3, 8, 2)
+light_color = Color(0.7, 0.8, 1, 1)
+light_energy = 3.0
+light_specular = 0.0
+shadow_enabled = true
+shadow_bias = 0.04
+spot_range = 14.0
+spot_attenuation = 0.6
+spot_angle = 16.0
+spot_angle_attenuation = 0.8
+
+[node name="CauldronLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.7, -0.9)
+light_color = Color(0.5, 1, 0.78, 1)
+light_energy = 1.1
+light_specular = 0.0
+shadow_enabled = true
+shadow_bias = 0.04
+omni_range = 4.0
+
+[node name="Spores" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+amount = 170
+lifetime = 8.0
+preprocess = 8.0
+process_material = SubResource("spore_motion")
+draw_pass_1 = SubResource("spore_mesh")
+
+[node name="LightShaft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9135, -0.4067, 0.0000, 0.1910, 0.4289, 0.8830, -0.3591, -0.8066, 0.4695, -2.8710, 3.9153, -3.6776)
+mesh = SubResource("shaft_mesh")
+cast_shadow = 0
