@@ -33,7 +33,9 @@ func _ready() -> void:
 	# 撮り直しても同じ絵になるよう、乱数を固定する
 	seed(7)
 	_map = GardenMap.new(MAP_PATH)
-	_cells = (load(CELLS_PATH) as JSON).data["cells"]
+	var sheet: Dictionary = (load(CELLS_PATH) as JSON).data
+	_cells = sheet["cells"]
+	creature_material.set_shader_parameter("frames", float(sheet["frames"]))
 	var lamps: Array = []
 	_plant_grass(lamps)
 	_place_props(lamps)
