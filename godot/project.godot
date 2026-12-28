@@ -5,8 +5,8 @@ config_version=5
 
 [application]
 
-config/name="しずくら 教室の試作"
-run/main_scene="res://scenes/main.tscn"
+config/name="しずくら 見た目の試作"
+run/main_scene="res://scenes/garden.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 
 [display]
