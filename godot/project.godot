@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="しずくら 見た目の試作"
-run/main_scene="res://scenes/garden.tscn"
+run/main_scene="res://scenes/dig_garden.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 
 [display]
@@ -18,6 +18,10 @@ window/size/window_height_override=960
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
 
 [rendering]
 
