@@ -18,7 +18,9 @@ instance uniform float frame_rate = 6.0;
 
 void vertex() {
 	vec2 size = cell.zw / PIXELS_PER_TILE;
-	vec2 offset = vec2(VERTEX.x - MODEL_MATRIX[3].x, VERTEX.y - MODEL_MATRIX[3].y + 0.5) * size;
+	// 拡大縮小しても足元が動かないよう、板の下の端を基準にする
+	float half_height = 0.5 * length(MODEL_MATRIX[1].xyz);
+	vec2 offset = vec2(VERTEX.x - MODEL_MATRIX[3].x, VERTEX.y - MODEL_MATRIX[3].y + half_height) * size;
 	vec3 right = MAIN_CAM_INV_VIEW_MATRIX[0].xyz;
 	vec3 up = MAIN_CAM_INV_VIEW_MATRIX[1].xyz;
 	vec3 back = MAIN_CAM_INV_VIEW_MATRIX[2].xyz;

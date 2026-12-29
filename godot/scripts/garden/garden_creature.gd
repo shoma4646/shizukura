@@ -4,6 +4,11 @@ extends MeshInstance3D
 
 const SHADOW_HEIGHT := 0.055
 
+## 全員が同じ板を使う。別々に持つと、数が増えたときにまとめて描けない。
+static var _quad: QuadMesh
+static var _shadow_quad: QuadMesh
+static var _shadow_material: StandardMaterial3D
+
 ## 歩く速さ（マス/秒）。
 var speed: float = 0.0
 var route: PackedVector3Array
@@ -18,32 +23,47 @@ var _rest: float = 0.0
 
 ## 絵の位置と動きの速さを決める。
 func setup(cell: Array, material: Material, frame_rate: float, phase: float) -> void:
-	mesh = QuadMesh.new()
+	if _quad == null:
+		_quad = QuadMesh.new()
+	mesh = _quad
 	material_override = material
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# 絵の大きさはシェーダーで決まるため、画面外の判定に使う範囲は別に渡す
 	custom_aabb = AABB(Vector3(-2.0, -0.5, -3.0), Vector3(4.0, 4.0, 4.0))
-	set_instance_shader_parameter("cell", Vector4(cell[0], cell[1], cell[2], cell[3]))
+	change_cell(cell)
 	set_instance_shader_parameter("frame_rate", frame_rate)
 	set_instance_shader_parameter("phase", phase)
 
 
 ## 足元の影を足す。
 func add_shadow(texture: Texture2D, width: float) -> void:
-	var material := StandardMaterial3D.new()
-	material.albedo_texture = texture
-	material.albedo_color = Color(0.03, 0.01, 0.06, 0.62)
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var quad := QuadMesh.new()
-	quad.orientation = PlaneMesh.FACE_Y
-	quad.size = Vector2(width, width * 0.6)
+	if _shadow_quad == null:
+		_shadow_material = StandardMaterial3D.new()
+		_shadow_material.albedo_texture = texture
+		_shadow_material.albedo_color = Color(0.03, 0.01, 0.06, 0.62)
+		_shadow_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_shadow_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_shadow_quad = QuadMesh.new()
+		_shadow_quad.orientation = PlaneMesh.FACE_Y
+		_shadow_quad.size = Vector2(1.0, 0.6)
 	var shadow := MeshInstance3D.new()
-	shadow.mesh = quad
-	shadow.material_override = material
+	shadow.mesh = _shadow_quad
+	shadow.material_override = _shadow_material
+	shadow.scale = Vector3(width, 1.0, width)
 	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	shadow.position.y = SHADOW_HEIGHT
 	add_child(shadow)
+
+
+## 絵の種類を差し替える。
+func change_cell(cell: Array) -> void:
+	set_instance_shader_parameter("cell", Vector4(cell[0], cell[1], cell[2], cell[3]))
+
+
+## 行き先の向きに絵を合わせる。
+func face(point: Vector3) -> void:
+	if absf(point.x - position.x) > 0.05:
+		set_instance_shader_parameter("flip", 1.0 if point.x < position.x else 0.0)
 
 
 ## 道順の端から端まで往復させる。
@@ -51,7 +71,7 @@ func patrol(points: PackedVector3Array, walk_speed: float) -> void:
 	route = points
 	speed = walk_speed
 	position = route[0]
-	_face(route[1])
+	face(route[1])
 	_target = route[1]
 
 
@@ -82,9 +102,4 @@ func _choose_target() -> void:
 			_step = -_step
 		_next += _step
 		_target = route[_next]
-	_face(_target)
-
-
-func _face(point: Vector3) -> void:
-	if absf(point.x - position.x) > 0.05:
-		set_instance_shader_parameter("flip", 1.0 if point.x < position.x else 0.0)
+	face(_target)

@@ -26,7 +26,11 @@ STONE = ["#2b2a44", "#40405c", "#585b75", "#757a8d", "#989ea6"]
 FLAG = ["#4a4560", "#645f78", "#7d7a90", "#9896a6", "#b4b3ba"]
 WOOD = ["#2b1c2b", "#432d38", "#5f4245", "#7f5d52", "#a07c63"]
 ROCK = ["#3c3850", "#565370", "#74728a", "#9795a4", "#bcbabd"]
-GEM = {"leaf": ["#3fbf9a", "#a8ffd8", "#eafff4"]}
+GEM = {
+    "*": ["#3fbf9a", "#a8ffd8", "#eafff4"],
+    "F": ["#c8622e", "#ffb066", "#fff0d0"],
+    "W": ["#3a78d0", "#9accff", "#eaf6ff"],
+}
 
 
 def rgb(value: str) -> tuple[int, int, int]:
@@ -72,7 +76,7 @@ class Ground:
         inner = min(max(x, 0), len(rows[0]) - 1)
         if y < 0 or y >= len(rows):
             return False
-        return rows[y][inner] not in "#R*"
+        return rows[y][inner] not in "#R*FW"
 
 
 def soften(mask: np.ndarray, radius: float) -> np.ndarray:
@@ -154,11 +158,11 @@ def rocks(g: Ground) -> None:
 
 def buried_light(g: Ground, dug: np.ndarray) -> None:
     """掘ると種が出る、光る土。細い光の脈と粒で見せる。"""
-    ramp = GEM["leaf"]
     for y, row in enumerate(g.rows):
         for x, letter in enumerate(row):
-            if letter != "*":
+            if letter not in GEM:
                 continue
+            ramp = GEM[letter]
             left, top = map(int, g.corner(x, y))
             for _ in range(9):
                 px, py = left + int(g.rng.integers(2, 21)), top + int(g.rng.integers(2, 21))

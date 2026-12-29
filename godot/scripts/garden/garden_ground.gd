@@ -28,7 +28,7 @@ func build(lamps: Array) -> void:
 	for y in range(0, _size.y, CHUNK):
 		for x in range(0, _size.x, CHUNK):
 			var chunk := MeshInstance3D.new()
-			chunk.mesh = _build_chunk(Rect2i(x, y, CHUNK, CHUNK).intersection(Rect2i(Vector2i.ZERO, _size)))
+			chunk.mesh = _trace_chunk(Rect2i(x, y, CHUNK, CHUNK).intersection(Rect2i(Vector2i.ZERO, _size))).commit()
 			chunk.material_override = material
 			add_child(chunk)
 
@@ -39,14 +39,14 @@ func _height(x: int, y: int) -> int:
 	return _heights[y * _size.x + x]
 
 
-func _build_chunk(area: Rect2i) -> ArrayMesh:
+func _trace_chunk(area: Rect2i) -> SurfaceTool:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_add_tops(surface, area)
 	for side in SIDES:
 		_add_sides(surface, area, side)
 	surface.index()
-	return surface.commit()
+	return surface
 
 
 ## 同じ高さが続く範囲を、横、縦の順に1枚へまとめる。
