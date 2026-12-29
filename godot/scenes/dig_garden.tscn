@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://scripts/garden/garden_touch.gd" id="21"]
 [ext_resource type="Script" path="res://scripts/garden/dig_hud.gd" id="22"]
 [ext_resource type="Script" path="res://scripts/garden/dig_benchmark.gd" id="23"]
+[ext_resource type="Shader" path="res://shaders/dust.gdshader" id="24"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -96,11 +97,19 @@ scale_max = 1.6
 color = Color(0.5, 1, 0.8, 1)
 color_ramp = SubResource("fade_ramp")
 
-[sub_resource type="ParticleProcessMaterial" id="dust_motion"]
-gravity = Vector3(0, -6, 0)
-scale_min = 1.4
-scale_max = 2.6
-color_ramp = SubResource("fade_ramp")
+[sub_resource type="StandardMaterial3D" id="dust_flat"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+billboard_mode = 3
+disable_receive_shadows = true
+
+[sub_resource type="QuadMesh" id="dust_mesh"]
+material = SubResource("dust_flat")
+size = Vector2(0.0417, 0.0417)
+
+[sub_resource type="ShaderMaterial" id="dust_motion"]
+shader = ExtResource("24")
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 bg_color = Color(0.09, 0.06, 0.15, 0.82)
@@ -218,7 +227,7 @@ amount = 400
 lifetime = 0.7
 visibility_aabb = AABB(-10, -2, -12, 20, 8, 24)
 process_material = SubResource("dust_motion")
-draw_pass_1 = SubResource("spore_mesh")
+draw_pass_1 = SubResource("dust_mesh")
 
 [node name="Touch" type="Node" parent="."]
 script = ExtResource("21")
@@ -274,6 +283,7 @@ mouse_filter = 2
 [node name="Text" type="Label" parent="Hud/Frame/Rows/Report"]
 unique_name_in_owner = true
 layout_mode = 2
+autowrap_mode = 3
 
 [node name="Space" type="Control" parent="Hud/Frame/Rows"]
 layout_mode = 2

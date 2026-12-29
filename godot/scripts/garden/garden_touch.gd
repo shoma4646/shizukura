@@ -47,12 +47,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			camera.zoom(event.position, 1.0 / WHEEL_RATIO)
 
 
-## 画面上の場所にあるマス。土は上の面、掘った場所は床の面で見分ける。
+## 指を置いた場所にあるマス。土は上の面、掘った場所は床の面で見分ける。
 func tile_at(screen: Vector2) -> Vector2i:
-	var top := _to_tile(camera.plane_point(screen, GardenStage.SOIL_TOP))
+	var top := _top_tile(screen)
 	if not map.is_open(top):
 		return top
 	return _to_tile(camera.plane_point(screen, 0.0))
+
+
+## なぞっている間は、掘れた瞬間に床の面へ切り替わって奥のマスまで掘らないよう、常に土の上の面で見る。
+func _top_tile(screen: Vector2) -> Vector2i:
+	return _to_tile(camera.plane_point(screen, GardenStage.SOIL_TOP))
 
 
 func _to_tile(point: Vector3) -> Vector2i:
@@ -100,15 +105,15 @@ func _on_drag(event: InputEventScreenDrag) -> void:
 func _begin_dig() -> void:
 	_mode = Mode.DIG
 	_traced = _pressed_at
-	_last_tile = tile_at(_pressed_at)
-	dig_requested.emit(_last_tile)
+	dig_requested.emit(tile_at(_pressed_at))
+	_last_tile = _top_tile(_pressed_at)
 
 
 func _trace_to(screen: Vector2) -> void:
 	var tile_width := get_viewport().get_visible_rect().size.x / camera.tiles_across
 	var steps := ceili(_traced.distance_to(screen) / (tile_width * TRACE_STEP))
 	for step in range(1, steps + 1):
-		_visit(tile_at(_traced.lerp(screen, float(step) / steps)))
+		_visit(_top_tile(_traced.lerp(screen, float(step) / steps)))
 	_traced = screen
 
 

@@ -28,14 +28,16 @@ var _hud: DigHud
 var _blur: CameraAttributes
 
 
-## 計測を始める。終わったあとの庭は計測用の姿のまま残る。
+## 計測を始める。毎回同じ条件になるよう、まだ掘っていない庭を渡す。終わったあとの庭は計測用の姿のまま残る。
 func run(garden: DigGarden, hud: DigHud) -> void:
 	_garden = garden
 	_hud = hud
 	_blur = garden.camera.attributes
-	DisplayServer.screen_set_keep_on(true)
 	garden.sim.is_population_fixed = true
+	_hud.show_report("庭を準備中", true)
 	_open_garden()
+	while not garden.ground.is_settled():
+		await get_tree().process_frame
 	var lines := PackedStringArray()
 	for index in CASES.size():
 		var case := CASES[index]
@@ -46,7 +48,6 @@ func run(garden: DigGarden, hud: DigHud) -> void:
 	_apply(CASES[0])
 	var report := "計測おわり。この画面をスクリーンショットしてください\n" + "\n".join(lines)
 	_hud.show_report(report, false)
-	DisplayServer.screen_set_keep_on(false)
 	print("BENCHMARK\n", report)
 
 
@@ -107,5 +108,5 @@ func _measure(is_digging: bool) -> String:
 	var fps := frames / ((previous - started) / 1_000_000.0)
 	var summary := "%.0f fps  カクつき %.1f%%  最長 %.0f ms" % [fps, 100.0 * hitches / frames, slowest]
 	if is_digging:
-		summary += "  掘ってから変わるまで %.0f ms" % _garden.ground.slowest_rebuild_ms
+		summary += "\n    掘ってから変わるまで %.0f ms" % _garden.ground.slowest_rebuild_ms
 	return summary

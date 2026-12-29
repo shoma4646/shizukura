@@ -20,6 +20,9 @@ const VIBRATE_MS := 12
 ## 1コマが長引いたときに、ルールを進める時間の上限（秒）。
 const LONGEST_STEP := 0.1
 
+## 場面を読み直したあと、すぐ計測を始めるか。遊んだ庭のままだと、掘った数で結果が変わる。
+static var _is_measuring_next: bool = false
+
 @export var random_seed: int = 0
 
 var sim: GardenSim
@@ -51,7 +54,10 @@ func _ready() -> void:
 	_start_sim()
 	_touch.can_dig = sim.can_dig
 	_touch.dig_requested.connect(sim.dig)
-	_hud.measure_requested.connect(_start_benchmark)
+	if _is_measuring_next:
+		_is_measuring_next = false
+		_start_benchmark()
+	_hud.measure_requested.connect(_on_measure_requested)
 	_hud.restart_requested.connect(get_tree().reload_current_scene)
 
 
@@ -72,6 +78,11 @@ func crowd(count: int) -> void:
 	var tiles := _map.open_tiles()
 	while sim.imps.size() < count:
 		sim.add_imp(KINDS.keys().pick_random(), tiles.pick_random())
+
+
+func _on_measure_requested() -> void:
+	_is_measuring_next = true
+	get_tree().reload_current_scene()
 
 
 func _start_benchmark() -> void:

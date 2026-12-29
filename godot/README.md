@@ -42,11 +42,11 @@ iPhoneで、軽さ、指での掘りやすさ、寄せた画面での見やす�
 | `scripts/garden/garden_touch.gd` / `garden_camera.gd` | 指の操作とカメラ |
 | `scripts/garden/dig_benchmark.gd` | 軽さの計測 |
 
-ルールの確認は`godot --headless -s tests/test_garden_sim.gd`（初回は先に`godot --headless --import`）。
+確認は`godot --headless -s tests/test_garden_sim.gd`（ルール）と`tests/test_garden_touch.gd`（指の操作）。初回は先に`godot --headless --import`を実行する。
 
 ## 軽さの計測
 
-画面右上の「軽さを測る」を押すと、使い魔の数や効果を変えた7条件を約35秒で測り、結果を一覧で出します。「掘り続ける」は0.1秒ごとに1マス掘る条件で、地面の作り直しで引っかからないかを見ます。使い魔200匹は負荷を見るための数で、この版の遊びでは80匹までです。読み方と、iPhoneへ入れるときの書き出し方は、下の廃校の教室と同じです（`run/main_scene`の変更は不要）。
+画面右上の「軽さを測る」を押すと、新しい庭に戻してから、使い魔の数や効果を変えた7条件を約35秒で測り、結果を一覧で出します。「掘り続ける」は0.1秒ごとに1マス掘る条件で、地面の作り直しで引っかからないかを見ます。使い魔200匹は負荷を見るための数で、この版の遊びでは80匹までです。読み方と、iPhoneへ入れるときの書き出し方は、下の廃校の教室と同じです（`run/main_scene`の変更は不要）。
 
 # 魔女の地下庭園
 

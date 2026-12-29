@@ -31,6 +31,8 @@ var _margin: Vector2i
 var _chunks: Dictionary[Vector2i, MeshInstance3D] = {}
 var _waiting: Array[Vector2i] = []
 var _task: int = -1
+## 掘った時刻（マイクロ秒）。順番待ちの中で一番古いものと、作業中のもの。
+var _queued_at: int = 0
 var _started_at: int = 0
 ## 作業中のスレッドが書き、終わってから本体が読む。
 var _traced: Dictionary[Vector2i, Array] = {}
@@ -87,9 +89,14 @@ func prepare(map: GardenMap) -> void:
 
 ## 掘ったマスを伝える。見た目は数コマ遅れて変わる。
 func open_tile(tile: Vector2i) -> void:
-	if _waiting.is_empty() and _task < 0:
-		_started_at = Time.get_ticks_usec()
+	if _waiting.is_empty():
+		_queued_at = Time.get_ticks_usec()
 	_waiting.append(tile)
+
+
+## 掘った分がすべて見た目に出たか。
+func is_settled() -> bool:
+	return _task < 0 and _waiting.is_empty()
 
 
 func _process(_delta: float) -> void:
@@ -100,6 +107,7 @@ func _process(_delta: float) -> void:
 	if _task < 0 and not _waiting.is_empty():
 		var tiles := _waiting.duplicate()
 		_waiting.clear()
+		_started_at = _queued_at
 		_task = WorkerThreadPool.add_task(_rebuild.bind(tiles), true, "掘った地面を作り直す")
 
 
@@ -134,9 +142,7 @@ func _apply() -> void:
 	_color_texture.update(_to_image(_color))
 	_glow_texture.update(_to_image(_glow))
 	_shape_view.update(_to_image(_shape))
-	var now := Time.get_ticks_usec()
-	slowest_rebuild_ms = maxf(slowest_rebuild_ms, (now - _started_at) / 1000.0)
-	_started_at = now
+	slowest_rebuild_ms = maxf(slowest_rebuild_ms, (Time.get_ticks_usec() - _started_at) / 1000.0)
 
 
 func _build_all_chunks() -> void:
