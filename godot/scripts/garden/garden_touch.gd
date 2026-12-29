@@ -26,6 +26,8 @@ var _pending: float = 0.0
 var _pressed_at: Vector2
 var _traced: Vector2
 var _last_tile: Vector2i
+## なぞり始めたときに開いていたマス。
+var _open_at_start: Array[Vector2i] = []
 
 
 func _process(delta: float) -> void:
@@ -49,15 +51,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## 指を置いた場所にあるマス。土は上の面、掘った場所は床の面で見分ける。
 func tile_at(screen: Vector2) -> Vector2i:
-	var top := _top_tile(screen)
-	if not map.is_open(top):
+	return _tile_among(screen, map.open_tiles())
+
+
+func _tile_among(screen: Vector2, open_tiles: Array[Vector2i]) -> Vector2i:
+	var top := _to_tile(camera.plane_point(screen, GardenStage.SOIL_TOP))
+	if top not in open_tiles:
 		return top
 	return _to_tile(camera.plane_point(screen, 0.0))
-
-
-## なぞっている間は、掘れた瞬間に床の面へ切り替わって奥のマスまで掘らないよう、常に土の上の面で見る。
-func _top_tile(screen: Vector2) -> Vector2i:
-	return _to_tile(camera.plane_point(screen, GardenStage.SOIL_TOP))
 
 
 func _to_tile(point: Vector3) -> Vector2i:
@@ -105,15 +106,17 @@ func _on_drag(event: InputEventScreenDrag) -> void:
 func _begin_dig() -> void:
 	_mode = Mode.DIG
 	_traced = _pressed_at
-	dig_requested.emit(tile_at(_pressed_at))
-	_last_tile = _top_tile(_pressed_at)
+	# 掘れた瞬間に床の面へ切り替えると、同じ指の位置で奥のマスまで掘ってしまう
+	_open_at_start = map.open_tiles()
+	_last_tile = tile_at(_pressed_at)
+	dig_requested.emit(_last_tile)
 
 
 func _trace_to(screen: Vector2) -> void:
 	var tile_width := get_viewport().get_visible_rect().size.x / camera.tiles_across
 	var steps := ceili(_traced.distance_to(screen) / (tile_width * TRACE_STEP))
 	for step in range(1, steps + 1):
-		_visit(_top_tile(_traced.lerp(screen, float(step) / steps)))
+		_visit(_tile_among(_traced.lerp(screen, float(step) / steps), _open_at_start))
 	_traced = screen
 
 

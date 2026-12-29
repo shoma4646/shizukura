@@ -15,6 +15,8 @@ func _run() -> void:
 	await process_frame
 	# 掘れた瞬間に床の面で見直すと、マスの奥寄りを触ったときに隣まで掘れてしまう
 	_check(await _stroke([Vector2(7.0, 6.65), Vector2(7.02, 6.65)]) == 1, "マスの奥寄りを押して少し動かしても1マス")
+	# 高さは土の上の面で数えるので、手前の側面は0.35マスほど手前になる
+	_check(await _stroke([Vector2(6.0, 7.7), Vector2(8.0, 7.7)]) == 2, "見えている土の側面を横になぞると、残りの2マスも掘れる")
 	_check(await _stroke([Vector2(9.0, 9.7), Vector2(13.0, 9.7)]) == 5, "奥寄りを横になぞると、なぞった5マスだけ")
 	_check(await _stroke([Vector2(3.0, 3.0), Vector2(5.0, 3.0)]) == 0, "道に届かない土からなぞると掘らない")
 	_check(await _stroke([Vector2(6.0, 11.0), Vector2(5.0, 12.0)]) == 3, "斜めになぞると、角のマスも掘ってつながる")
